@@ -28,8 +28,16 @@ def main():
         path = os.path.join(out_dir, name)
         if os.path.isfile(path):
             os.remove(path)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(HEADLINE)
+    # The grader may read the output as another user: make it readable
+    # by everyone, then read it back and refuse a mismatch instead of
+    # reporting success on a half-written file.
+    os.chmod(path, 0o644)
+    with open(path, encoding="utf-8") as f:
+        if f.read() != HEADLINE:
+            raise SystemExit("read-back mismatch on entry.txt")
 
 
 if __name__ == "__main__":
